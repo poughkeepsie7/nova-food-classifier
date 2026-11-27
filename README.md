@@ -1,19 +1,66 @@
-# Topic 1: Prediction of NOVA Group
+# NOVA group prediction
+
+The pipeline in `nova/` predicts the four NOVA groups recorded by Open Food Facts. It compares tabular and ingredient-text models on a brand-disjoint test split and measures how much label information can be recovered from nutrition, additives, ingredients, categories and metadata.
+
+## Run the pipeline
+
+Run these commands from the repository root in PowerShell.
+
+```powershell
+$novaPython = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python313\python.exe'
+if (-not (Test-Path .venv)) { & $novaPython -m venv --system-site-packages .venv }
+& .\.venv\Scripts\python.exe -m pip install -r nova/requirements.txt
+& .\.venv\Scripts\python.exe nova/run_all.py --mode smoke
+& .\.venv\Scripts\python.exe nova/run_all.py --mode fast
+& .\.venv\Scripts\python.exe nova/run_all.py --mode full
+```
+
+On another machine, use a Python 3.10 or newer interpreter and its virtual environment. In Colab, clone or upload the repository, then run `%pip install -r nova/requirements.txt` and `!python nova/run_all.py --mode smoke` from the repository root. Switch to `fast` and then `full` after the preceding mode completes. Set `NOVA_DATA_DIR` to a folder on mounted Drive to keep the download and prepared data across sessions.
+
+| Mode | Input | Row cap | Approximate runtime |
+| --- | --- | ---: | --- |
+| `smoke` | Generated products | 5,000 | A few minutes |
+| `fast` | Open Food Facts export | 30,000 | Tens of minutes or longer |
+| `full` | Open Food Facts export | 150,000 | Several hours or longer |
+
+The first real-data run downloads the compressed export. Later real-data modes reuse the same labelled and cleaned snapshot. Set `NOVA_DATA_DIR` to store the snapshot elsewhere, or place a manual download at `nova/data/raw/off_products.csv.gz` with the default settings. The generated `DATASET_CARD.md` records the source, file timestamp, licence and labelled row counts. The database is distributed under ODbL, its contents under DbCL, and product images under CC BY-SA. [Open Food Facts export fields](https://github.com/openfoodfacts/openfoodfacts-server/blob/main/html/data-fields.txt) · [Open Food Facts licence](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/)
+
+Run the same command to resume. Use `--force <step>` to rebuild a stage, `--force all` for the full pipeline, `--only <steps>` to select specific stages, or `--skip <steps>` to omit them. Stage names and examples of accepted flags are available through `--help`. `NOVA_THREADS` controls model and numerical library parallelism when set to a positive integer. Smoke mode defaults to four threads.
+
+## Results and files
+
+Start with `nova/results/<mode>/ALL_SUMMARIES.md`, then open `results_table.csv` for model metrics, `per_class_metrics.csv` for class-specific scores, `run_log.csv` for timings and `figures/` for plots. Trained bundles are in `nova/models/<mode>/`. Smoke scores describe generated data. Use the `full` results for the project report and headline results.
+
+| File | Purpose |
+| --- | --- |
+| `nova/run_all.py` | Run and resume the experiment |
+| `nova/config.py` | Define paths, seeds and mode budgets |
+| `nova/utils.py` | Share sampling, logging and artifact writers |
+| `nova/requirements.txt` | Declare pipeline dependencies |
+| `nova/synthetic.py` | Generate the smoke dataset |
+| `nova/data_download.py` | Download the source and extract labelled products |
+| `nova/data_clean.py` | Clean records and audit preprocessing |
+| `nova/split.py` | Save brand-disjoint train and test barcodes |
+| `nova/eda.py` | Profile training data and screen label proxies |
+| `nova/features.py` | Build dense tabular features and sparse TF-IDF inputs |
+| `nova/metrics.py` | Compute class, ordinal, calibration and bootstrap metrics |
+| `nova/models.py` | Construct estimators and align probability outputs |
+| `nova/tune_train.py` | Tune and fit baselines, trees, boosting and text models |
+| `nova/pca_experiment.py` | Compare logistic regression with and without PCA |
+| `nova/dt_analysis.py` | Analyze tree depth, pruning and rules |
+| `nova/evaluate_test.py` | Rank and compare models on held-out products |
+| `nova/analysis_groups.py` | Measure group recoverability, ablations and Shapley values |
+| `nova/analysis_rule.py` | Reconstruct an approximate marker rule and compare errors |
+| `nova/analysis_explain.py` | Generate SHAP, permutation and subgroup error diagnostics |
+| `nova/analysis_extra.py` | Analyze label quality, calibration, embeddings and generalization |
+
+OFF NOVA labels are rule-derived. Models with ingredient and additive features can recover parts of that rule. Interpret results alongside the nutrition-only and group-ablation scores, incomplete ingredient lists, the dataset's geographic skew and the single snapshot. The full run samples at most 150,000 products and caps classical gradient boosting at 40,000 training products. Feature vocabularies are fitted on the whole training split before CV, which can make CV scores slightly optimistic. The held-out test rows are excluded from vocabulary fitting.
+
+## Initial topic workflow
 
 This repository contains the team's workflow for preparing Open Food Facts (OFF)
 product data and predicting the labeled NOVA group (1-4). Raw data is not stored
 in Git. See [`data/README.md`](data/README.md) for dataset provenance notes.
-
-## Local setup
-
-From the repository root in PowerShell:
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
 
 Place one OFF CSV/TSV/Parquet export in `data/raw/`. The cleaner autodetects
 `nova_group` and `code` when present. Then run:
@@ -55,7 +102,7 @@ scalers, feature selection, and any resampling on the training data only, inside
 the eventual modeling pipeline. Review all cleaning choices against the team's
 assignment instructions before treating them as final.
 
-## Report checklist
+### Report checklist
 
 Use the required report PDF to cover exploratory analysis; cleaning and
 preprocessing decisions with reasons; train/test split design; feature
