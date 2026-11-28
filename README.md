@@ -2,6 +2,23 @@
 
 The pipeline in `nova/` predicts the four NOVA groups recorded by Open Food Facts. It compares tabular and ingredient-text models on a brand-disjoint test split and measures how much label information can be recovered from nutrition, additives, ingredients, categories and metadata.
 
+## Full-run results
+
+Trained on 120,000 products and evaluated on 30,000 held-out products from disjoint brands. The table shows the five highest-scoring models and the majority baseline.
+
+| Model                  |   Macro-F1 |   Accuracy |    QWK |   Inference ms / 1k |
+|:-----------------------|-----------:|-----------:|-------:|--------------------:|
+| lightgbm               |     0.9911 |     0.9933 | 0.9918 |             30.6641 |
+| xgboost                |     0.9901 |     0.9926 | 0.9908 |             12.2371 |
+| catboost               |     0.9875 |     0.9908 | 0.9885 |              1.7141 |
+| logreg                 |     0.9874 |     0.9916 | 0.9880 |              6.3946 |
+| hist_gradient_boosting |     0.9843 |     0.9893 | 0.9875 |             21.9630 |
+| majority               |     0.1951 |     0.6401 | 0.0000 |              0.0095 |
+
+The source is the checksum-verified Open Food Facts Parquet revision acquired November 27, 2026 at 21:38 UTC. The local fast run took about 42 minutes. The full run logged about 5¼ hours across its initial launch and resumed execution. [Pinned export](https://huggingface.co/datasets/openfoodfacts/product-database/resolve/e49264ae39d1fb35f7abbc4915dbe715af06345b/food.parquet) · [Project report](docs/NOVA_report.md) · [Report PDF](output/pdf/NOVA_report.pdf) · [Full results](nova/results/full/results_table.csv)
+
+[Pipeline walkthrough](docs/NOVA_walkthrough.md) · [60-question viva guide](docs/NOVA_viva_guide.md)
+
 ## Run the pipeline
 
 Run these commands from the repository root in PowerShell.
@@ -25,6 +42,8 @@ On another machine, use a Python 3.10 or newer interpreter and its virtual envir
 
 The first real-data run downloads the compressed export. Later real-data modes reuse the same labelled and cleaned snapshot. Set `NOVA_DATA_DIR` to store the snapshot elsewhere, or place a manual download at `nova/data/raw/off_products.csv.gz` with the default settings. The generated `DATASET_CARD.md` records the source, file timestamp, licence and labelled row counts. The database is distributed under ODbL, its contents under DbCL, and product images under CC BY-SA. [Open Food Facts export fields](https://github.com/openfoodfacts/openfoodfacts-server/blob/main/html/data-fields.txt) · [Open Food Facts licence](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/)
 
+If the CSV endpoint is unavailable, set `NOVA_OFF_PARQUET` to the local publisher `food.parquet` snapshot and `NOVA_OFF_PARQUET_URL` to its pinned source URL. The pipeline reads the publisher's per-100 g fields, keeps primary-language ingredients when available, and leaves absent optional fields missing. The dataset card identifies the export used for the run. [Open Food Facts Parquet export](https://huggingface.co/datasets/openfoodfacts/product-database)
+
 Run the same command to resume. Use `--force <step>` to rebuild a stage, `--force all` for the full pipeline, `--only <steps>` to select specific stages, or `--skip <steps>` to omit them. Stage names and examples of accepted flags are available through `--help`. `NOVA_THREADS` controls model and numerical library parallelism when set to a positive integer. Smoke mode defaults to four threads.
 
 ## Results and files
@@ -39,6 +58,7 @@ Start with `nova/results/<mode>/ALL_SUMMARIES.md`, then open `results_table.csv`
 | `nova/requirements.txt` | Declare pipeline dependencies |
 | `nova/synthetic.py` | Generate the smoke dataset |
 | `nova/data_download.py` | Download the source and extract labelled products |
+| `nova/off_parquet.py` | Normalize the alternate publisher Parquet schema |
 | `nova/data_clean.py` | Clean records and audit preprocessing |
 | `nova/split.py` | Save brand-disjoint train and test barcodes |
 | `nova/eda.py` | Profile training data and screen label proxies |

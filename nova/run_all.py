@@ -131,7 +131,8 @@ def _run(mode, force, only, skip) -> int:
             continue
         marker = markers[step]
         pending = incomplete / step
-        if not pending.exists() and step not in force and "all" not in force and _is_current(step, markers):
+        forced = step in force or "all" in force
+        if not pending.exists() and not forced and _is_current(step, markers):
             if step == "data" and _older_than(config.res_dir() / "summary_data.md", marker):
                 _data_summary(mode)
             if step == "clean" and _older_than(config.res_dir() / "cleaning_log.csv", config.data_path("cleaning_audit.json")):
@@ -145,12 +146,21 @@ def _run(mode, force, only, skip) -> int:
             with Timer() as timing:
                 log(step, "Starting")
                 incomplete.mkdir(exist_ok=True)
-                pending.touch()
+                resume_since = None
+                if step == "tune_train" and not forced and pending.exists():
+                    resume_since = pending.stat().st_mtime_ns
+                else:
+                    pending.touch()
                 function = getattr(import_module(module_name), method)
                 threads = int(os.environ.get("NOVA_THREADS", "4" if mode == "smoke" else "-1"))
                 limits = threadpool_limits(limits=threads) if threads > 0 else nullcontext()
                 with limits:
-                    function(mode, force=True) if module_name == "data_download" else function(mode)
+                    if module_name == "data_download":
+                        function(mode, force=True)
+                    elif step == "tune_train":
+                        function(mode, resume_since=resume_since)
+                    else:
+                        function(mode)
                 if step == "data":
                     _data_summary(mode)
                 if not marker.exists():

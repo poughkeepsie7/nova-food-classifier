@@ -10,6 +10,7 @@ KEY DECISIONS:
 from collections import Counter
 import csv
 from datetime import datetime, timezone
+import os
 from pathlib import Path
 
 import numpy as np
@@ -82,17 +83,24 @@ def _extract(raw: Path, output: Path, card: Path) -> None:
                 log("data", f"Chunk {number}: {sum(counts.values()):,} labelled products kept")
         if not counts:
             raise ValueError("OFF export contains no rows with NOVA labels 1–4")
-        downloaded = datetime.fromtimestamp(raw.stat().st_mtime, tz=timezone.utc).isoformat()
-        write_text(card, "# Open Food Facts dataset card\n\n"
-                   f"- Source: {config.OFF_CSV_URL}\n"
-                   "- Licence: Open Database License (ODbL) for the database, Database Contents License (DbCL) "
-                   "for contents, and CC BY-SA for images.\n"
-                   f"- Download date (file mtime, UTC): {downloaded}\n"
-                   f"- Labelled rows: {sum(counts.values()):,}\n"
-                   + "".join(f"- NOVA {i}: {counts[i]:,}\n" for i in range(1, 5))
-                   + f"- Columns: {', '.join(columns)}\n\n"
-                   "Products are crowd-sourced via the Open Food Facts app and website. OFF derives NOVA groups "
-                   "from ingredient, additive and category markers when product information supports a label.\n")
+        _write_card(raw, card, config.OFF_CSV_URL, counts, columns)
+
+
+def _write_card(raw, card, source, counts, columns, source_rows=None):
+    """Record source identity, extraction scope and label counts beside the artifacts."""
+    downloaded = datetime.fromtimestamp(raw.stat().st_mtime, tz=timezone.utc).isoformat()
+    scope = f"- Source rows: {source_rows:,}\n" if source_rows is not None else ""
+    write_text(card, "# Open Food Facts dataset card\n\n"
+               f"- Source: {source}\n"
+               "- Licence: Open Database License (ODbL) for the database, Database Contents License (DbCL) "
+               "for contents, and CC BY-SA for images.\n"
+               f"- Download date (file mtime, UTC): {downloaded}\n"
+               + scope
+               + f"- Labelled rows: {sum(counts.values()):,}\n"
+               + "".join(f"- NOVA {i}: {counts[i]:,}\n" for i in range(1, 5))
+               + f"- Columns: {', '.join(columns)}\n\n"
+               "Products are crowd-sourced via the Open Food Facts app and website. OFF derives NOVA groups "
+               "from ingredient, additive and category markers when product information supports a label.\n")
 
 
 def main(mode: str, force: bool = False) -> None:
@@ -105,12 +113,24 @@ def main(mode: str, force: bool = False) -> None:
     if output.exists() and not force:
         log("data", f"Reusing {output}")
         return
+    parquet_path = os.environ.get("NOVA_OFF_PARQUET")
+    card = config.data_path("DATASET_CARD.md")
+    if parquet_path:
+        from off_parquet import extract_products
+
+        raw = Path(parquet_path).expanduser().resolve()
+        source = os.environ.get("NOVA_OFF_PARQUET_URL") or raw.as_uri()
+        with atomic_path(output) as temp:
+            counts, columns, source_rows = extract_products(raw, temp)
+            _write_card(raw, card, source, counts, columns, source_rows)
+        log("data", f"Prepared {sum(counts.values()):,} labelled products from the publisher Parquet")
+        return
     raw = config.DATA_DIR / "raw" / "off_products.csv.gz"
     try:
         _download(raw)
     except (requests.RequestException, OSError) as exc:
         raise SystemExit(f"Download the file manually from {config.OFF_CSV_URL} and place it at {raw}, then rerun.\n{exc}") from exc
-    _extract(raw, output, config.data_path("DATASET_CARD.md"))
+    _extract(raw, output, card)
 
 
 if __name__ == "__main__":
