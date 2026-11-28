@@ -122,10 +122,4 @@ scalers, feature selection, and any resampling on the training data only, inside
 the eventual modeling pipeline. Review all cleaning choices against the team's
 assignment instructions before treating them as final.
 
-### Report checklist
 
-Use the required report PDF to cover exploratory analysis; cleaning and
-preprocessing decisions with reasons; train/test split design; feature
-engineering; model setup and tuning; results; extra analysis; and limitations.
-Keep the generated summary and a human-readable cleaning rationale to support
-those sections.
