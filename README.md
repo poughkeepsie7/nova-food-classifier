@@ -1,6 +1,6 @@
 # NOVA group prediction
 
-The pipeline in `nova/` predicts the four NOVA groups recorded by Open Food Facts. It compares tabular and ingredient-text models on a brand-disjoint test split and measures how much label information can be recovered from nutrition, additives, ingredients, categories and metadata.
+The pipeline in `nova/` predicts the four NOVA groups that are recorded by Open Food Facts. It compares tabular and ingredient-text models on a brand-disjoint test split and measures how much label information can be recovered from nutrition, additives, ingredients, categories and metadata.
 
 ## Full-run results
 
