@@ -70,7 +70,7 @@ def main(mode: str) -> None:
             "nutriscore_grade": rng.choice(list("abcde")), "completeness": rng.uniform(.25, 1),
             "unique_scans_n": float(rng.poisson(5)),
         })
-    df = pd.DataFrame(rows)
+    df = pd.DataFrame(rows) """ creating the data frame"""
     duplicate_rows = rng.choice(n, round(n * .03), replace=False)
     df.loc[duplicate_rows, "code"] = df.loc[(duplicate_rows + 1) % n, "code"].to_numpy()
     for column in df.columns.difference(["code", "nova_group"]):
