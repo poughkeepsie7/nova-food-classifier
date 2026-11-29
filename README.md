@@ -17,7 +17,7 @@ Trained on 120,000 products and evaluated on 30,000 held-out products from disjo
 
 The source is the checksum-verified Open Food Facts Parquet revision acquired November 27, 2026 at 21:38 UTC. The local fast run took about 42 minutes. The full run logged about 5¼ hours across its initial launch and resumed execution. [Pinned export](https://huggingface.co/datasets/openfoodfacts/product-database/resolve/e49264ae39d1fb35f7abbc4915dbe715af06345b/food.parquet) · [Project report](docs/NOVA_report.md) · [Report PDF](output/pdf/NOVA_report.pdf) · [Full results](nova/results/full/results_table.csv)
 
-[Pipeline walkthrough](docs/NOVA_walkthrough.md) · [60-question viva guide](docs/NOVA_viva_guide.md)
+[Study guide (HTML)](docs/NOVA_study_guide.html) · [Study guide (Markdown)](docs/NOVA_study_guide.md) · [Pipeline walkthrough](docs/NOVA_walkthrough.md) · [60-question viva guide](docs/NOVA_viva_guide.md)
 
 ## Run the pipeline
 
