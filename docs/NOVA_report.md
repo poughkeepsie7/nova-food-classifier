@@ -2,6 +2,8 @@
 
 Full experiment on the Open Food Facts product database · November 2026
 
+[GitHub repository](https://github.com/poughkeepsie7/nova-food-classifier)
+
 ## 1 Introduction & dataset
 
 This study predicts the NOVA groups recorded by Open Food Facts (OFF). NOVA 1 covers unprocessed or minimally processed foods, NOVA 2 processed culinary ingredients, NOVA 3 processed foods, and NOVA 4 ultra-processed foods. Contributors record package information through the OFF app and website. OFF derives labels using ingredient, additive, and category markers. The experiment measures agreement with those recorded labels.
@@ -172,3 +174,5 @@ On the fitted UMAP views, 15-nearest-neighbor CV accuracy was 0.6791 for nutriti
 LightGBM recovered the OFF NOVA label with 0.9911 macro-F1 on a brand-disjoint test set. Ingredient features accounted for the strongest individual signal, and nutrition alone reached 0.6237. Together, those findings quantify how much of the recorded label can be recovered from each kind of product information on this snapshot.
 
 The local dashboard opens the published benchmark and lets users inspect all 13 models. With the saved full-run ingredient bundle installed, it also takes an ingredient list and returns four fitted model scores. [Dashboard instructions](../README.md#interactive-dashboard)
+
+Project resources: [Setup and run order](../README.md#run-the-pipeline) · [Pipeline dependencies](../nova/requirements.txt) · [Pipeline entry point](../nova/run_all.py) · [Dashboard implementation](../nova/app.py) · [PCA explained variance](../submission/full/figures/pca/cumulative_variance.png) · [PCA summary](../submission/full/summary_pca.md)
