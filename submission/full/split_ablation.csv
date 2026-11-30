@@ -1,0 +1,3 @@
+split,macro_f1,n_train,n_test,overlapping_brands
+brand_grouped,0.9910579795905744,120000,30000,0
+random_stratified,0.9914002565523637,120000,30000,6647

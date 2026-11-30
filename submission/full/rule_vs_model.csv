@@ -1,0 +1,5 @@
+rule_correct,model_correct,count
+False,False,95
+False,True,1736
+True,False,106
+True,True,26540

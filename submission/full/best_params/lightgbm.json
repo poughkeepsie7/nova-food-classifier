@@ -1,0 +1,10 @@
+{
+  "balanced": true,
+  "n_estimators": 695,
+  "learning_rate": 0.05716596189131269,
+  "subsample": 0.9660183830073037,
+  "colsample_bytree": 0.7651199728273392,
+  "reg_lambda": 0.00635398916592506,
+  "num_leaves": 19,
+  "min_child_samples": 25
+}

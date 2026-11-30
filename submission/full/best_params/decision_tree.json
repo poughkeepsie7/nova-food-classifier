@@ -1,0 +1,7 @@
+{
+  "balanced": false,
+  "max_depth": 29,
+  "min_samples_leaf": 1,
+  "criterion": "gini",
+  "ccp_alpha": 9.336200370420294e-05
+}

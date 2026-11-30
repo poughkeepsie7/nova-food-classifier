@@ -47,7 +47,7 @@ Each arrow is a stage in the code. Its saved output is the next stage’s input.
 
 Raw databases need a **schema**, meaning an agreement about which columns exist and what each one represents. Barcodes are text because leading zeroes can matter. Nutrients are numeric per-100 g measurements. Ingredient lists can appear as translated text, while ingredient tags are standardized identifiers such as `en:mango`. A tag list can include both a specific ingredient and its taxonomy parent, such as `en:mango` and `en:fruit`.
 
-The full study started with a publisher snapshot containing **4,807,583** products. It kept **1,120,043** records with NOVA labels 1–4. The requested CSV endpoint returned HTTP 403, so the real-data runs used the same checksum-verified official Parquet revision. **Parquet** stores typed columns compactly. `off_parquet.py` turns its nested records into the project’s canonical columns, using the product’s primary language for text when available, then English, then another available text value. The source lacks `main_category` and both PNNS fields. Its category and food-group tags remain usable. [Dataset card](../nova/data/DATASET_CARD.md) · [Pinned export](https://huggingface.co/datasets/openfoodfacts/product-database/resolve/e49264ae39d1fb35f7abbc4915dbe715af06345b/food.parquet)
+The full study started with a publisher snapshot containing **4,807,583** products. It kept **1,120,043** records with NOVA labels 1–4. The requested CSV endpoint returned HTTP 403, so the real-data runs used the same checksum-verified official Parquet revision. **Parquet** stores typed columns compactly. `off_parquet.py` turns its nested records into the project’s canonical columns, using the product’s primary language for text when available, then English, then another available text value. The source lacks `main_category` and both PNNS fields. Its category and food-group tags remain usable. [Dataset card](../submission/DATASET_CARD.md) · [Pinned export](https://huggingface.co/datasets/openfoodfacts/product-database/resolve/e49264ae39d1fb35f7abbc4915dbe715af06345b/food.parquet)
 
 ### Why a missing value differs from zero
 
@@ -62,7 +62,7 @@ If the label reports 0 g of sugar, the field gives a measurement. If sugar is ab
 | Protect the prediction question | Keep an allowlist of fields, use `nova_group` as the target, and remove explicit NOVA and ultra-processed tags. The model can still learn indirect clues from allowed features. |
 | Create stable categories and counts | Normalize the first listed brand to lowercase trimmed text. Give each product with no usable brand a barcode-specific group. Infer missing ingredient and additive counts where tag lists are available. |
 
-Several checks may affect the same row, so the counts in the audit need not add up to the number of products. [Cleaning code](../nova/data_clean.py) · [Cleaning audit](../nova/results/full/cleaning_log.csv)
+Several checks may affect the same row, so the counts in the audit need not add up to the number of products. [Cleaning code](../nova/data_clean.py) · [Cleaning audit](../submission/full/cleaning_log.csv)
 
 ### Look at the data before fitting a model
 
@@ -72,7 +72,7 @@ Several checks may affect the same row, so the counts in the audit need not add 
 2. **What is missing, and for whom?** A chart can show how reporting differs across classes. Missingness can carry information about how products are entered in OFF, even when it tells us little about the food itself.
 3. **Which features are unusually associated with a label?** If a tag appears in 10% of one class and 2% overall, its **lift** for that class is `10% / 2% = 5`. Check the supporting counts alongside lift. The project also screens individual features with small class-balanced trees on training data. No single feature reached its 0.85 macro-F1 flag threshold. Several features together can still encode the target closely.
 
-[EDA summary](../nova/results/full/summary_eda.md) · [Missingness plot](../nova/results/full/figures/eda/missingness_by_class.png) · [Tag lift](../nova/results/full/tag_lift.csv) · [Single-feature screen](../nova/results/full/leakage_scan.csv)
+[EDA summary](../submission/full/summary_eda.md) · [Missingness plot](../submission/full/figures/eda/missingness_by_class.png) · [Tag lift](../submission/full/tag_lift.csv) · [Single-feature screen](../submission/full/leakage_scan.csv)
 
 ## Give the model a fair test
 
@@ -90,7 +90,7 @@ The code first takes a seeded, class-stratified sample. It then creates five bra
 | NOVA 4 | 76,812 | 19,203 |
 | **Total** | **120,000** | **30,000** |
 
-[Saved split counts](../nova/results/full/split_summary.csv)
+[Saved split counts](../submission/full/split_summary.csv)
 
 ### Fit, validation, and final test do different jobs
 
@@ -122,7 +122,7 @@ The full tabular input is a **matrix** with one row per product and one column p
 | Category (`C`) | 154 | Category and food-group tags plus reserved buckets for the PNNS fields |
 | Metadata (`M`) | 20 | Country count and indicators, training brand frequency, completeness, scan count, and product-name availability |
 
-Ratios such as `sugar / carbohydrate` describe the portion of a nutrient total. Zero or invalid denominators yield missing values. Brand frequency and scan count use `log1p(x) = ln(1 + x)`, which compresses large counts while keeping zero defined. An unseen or unbranded product has brand frequency zero. The predictor matrix uses selected numeric fields and indicators. Barcodes are join keys, and `nova_group` is stored separately as the label. [Encoding code](../nova/features.py) · [All feature names](../nova/results/full/feature_list.csv)
+Ratios such as `sugar / carbohydrate` describe the portion of a nutrient total. Zero or invalid denominators yield missing values. Brand frequency and scan count use `log1p(x) = ln(1 + x)`, which compresses large counts while keeping zero defined. An unseen or unbranded product has brand frequency zero. The predictor matrix uses selected numeric fields and indicators. Barcodes are join keys, and `nova_group` is stored separately as the label. [Encoding code](../nova/features.py) · [All feature names](../submission/full/feature_list.csv)
 
 ### How a line of ingredients becomes a second matrix
 
@@ -168,7 +168,7 @@ If all you knew was that NOVA 4 is the most common group, you could predict it f
 | `pca_logreg` | Regularized class scores after projecting those inputs into principal components |
 | `tfidf_logreg` | Regularized class scores from sparse ingredient-text weights |
 
-The tree, forest, AdaBoost, and classical gradient boosting pipelines use median imputation. The histogram-based boosters in this comparison can handle missing numeric inputs internally. The tabular classifiers receive numeric features even if their libraries also support categorical inputs. Balanced candidates can give examples from rarer classes more weight. The goal is to make those examples count more during fitting. [Model factory and search spaces](../nova/models.py) · [LightGBM growth strategy](https://lightgbm.readthedocs.io/en/latest/Features.html) · [Selected settings](../nova/results/full/summary_tune_train.md)
+The tree, forest, AdaBoost, and classical gradient boosting pipelines use median imputation. The histogram-based boosters in this comparison can handle missing numeric inputs internally. The tabular classifiers receive numeric features even if their libraries also support categorical inputs. Balanced candidates can give examples from rarer classes more weight. The goal is to make those examples count more during fitting. [Model factory and search spaces](../nova/models.py) · [LightGBM growth strategy](https://lightgbm.readthedocs.io/en/latest/Features.html) · [Selected settings](../submission/full/summary_tune_train.md)
 
 ## Choose settings using training data
 
@@ -176,19 +176,19 @@ The tree, forest, AdaBoost, and classical gradient boosting pipelines use median
 
 A **parameter** is learned from examples, such as the weight on an ingredient feature in logistic regression. A **hyperparameter** controls the fitting process, such as maximum tree depth or regularization strength. If a tree can grow without restraint, it may fit very specific training patterns. If it is extremely shallow, it may miss useful interactions. Validation helps choose between these possibilities.
 
-Optuna runs **trials**. One trial proposes a configuration, fits it within the grouped training folds, and scores the validation predictions. After an initial set of trials, the seeded TPE sampler favors settings associated with stronger earlier scores. This experiment maximizes mean macro-F1. Settings such as number of trees, learning rate, and tree complexity vary by family. For logistic regression, smaller `C` gives stronger regularization. After tuning, the selected configuration is fitted to the full training partition for most models. The classical gradient booster uses a smaller final sample to control cost. [Optuna sampler](https://optuna.readthedocs.io/en/stable/reference/samplers/generated/optuna.samplers.TPESampler.html) · [Trial CSVs](../nova/results/full/tuning/) · [Best parameter files](../nova/results/full/best_params/)
+Optuna runs **trials**. One trial proposes a configuration, fits it within the grouped training folds, and scores the validation predictions. After an initial set of trials, the seeded TPE sampler favors settings associated with stronger earlier scores. This experiment maximizes mean macro-F1. Settings such as number of trees, learning rate, and tree complexity vary by family. For logistic regression, smaller `C` gives stronger regularization. After tuning, the selected configuration is fitted to the full training partition for most models. The classical gradient booster uses a smaller final sample to control cost. [Optuna sampler](https://optuna.readthedocs.io/en/stable/reference/samplers/generated/optuna.samplers.TPESampler.html) · [Trial CSVs](../submission/full/tuning/) · [Best parameter files](../submission/full/best_params/)
 
 ### PCA compresses columns into directions
 
 Imagine a cloud of points where two numeric features usually increase together. A direction drawn through the long axis of the cloud summarizes much of the variation. Each point can be described by how far along that direction it lies. **Principal component analysis** (PCA) generalizes this to many columns. The first direction captures the greatest variance, and later directions capture more variance while perpendicular to the earlier ones. The **loadings** are the feature weights in a direction. Before doing this, the project imputes the inputs and standardizes them using training means and standard deviations. This keeps units such as kcal and tag counts from dominating just because of their scales.
 
-Variance explained measures how much of the input’s variation survives the projection. The tuning sweep separately measures how well a classifier uses the projected features. This run chose **388 components**, also the dimension associated with 95% cumulative variance. On the fixed test set, ordinary tabular logistic regression reached **0.9874** macro-F1 and PCA logistic regression reached **0.9834**. For this model and representation, retaining most variance still left a small predictive gap. [PCA implementation](../nova/pca_experiment.py) · [PCA summary](../nova/results/full/summary_pca.md)
+Variance explained measures how much of the input’s variation survives the projection. The tuning sweep separately measures how well a classifier uses the projected features. This run chose **388 components**, also the dimension associated with 95% cumulative variance. On the fixed test set, ordinary tabular logistic regression reached **0.9874** macro-F1 and PCA logistic regression reached **0.9834**. For this model and representation, retaining most variance still left a small predictive gap. [PCA implementation](../nova/pca_experiment.py) · [PCA summary](../submission/full/summary_pca.md)
 
-![PCA component sweep showing grouped validation macro-F1 as the number of retained directions changes](../nova/results/full/figures/pca/f1_vs_components.png)
+![PCA component sweep showing grouped validation macro-F1 as the number of retained directions changes](../submission/full/figures/pca/f1_vs_components.png)
 
 ### Pruning trades rule complexity for simplicity
 
-A depth limit restricts how far a tree can grow. **Pruning** can cut back a fitted tree by penalizing each extra leaf. The larger the cost-complexity penalty `ccp_alpha`, the more a new leaf must improve the fit to justify itself. The decision-tree analysis measures validation performance and leaf count for different settings. The one-standard-error rule chooses the simpler eligible tree when its mean CV score is close to the best by that rule. A separate depth-three tree was exported so you can read an example of the decision rules. [Tree diagnostics](../nova/results/full/summary_dt.md) · [Exported rules](../nova/results/full/dt_rules_depth3.txt)
+A depth limit restricts how far a tree can grow. **Pruning** can cut back a fitted tree by penalizing each extra leaf. The larger the cost-complexity penalty `ccp_alpha`, the more a new leaf must improve the fit to justify itself. The decision-tree analysis measures validation performance and leaf count for different settings. The one-standard-error rule chooses the simpler eligible tree when its mean CV score is close to the best by that rule. A separate depth-three tree was exported so you can read an example of the decision rules. [Tree diagnostics](../submission/full/summary_dt.md) · [Exported rules](../submission/full/dt_rules_depth3.txt)
 
 ## Measure what the model got right
 
@@ -198,9 +198,9 @@ Imagine eight test rows with labels `1, 1, 2, 3, 4, 4, 4, 4`. Predict NOVA 4 on 
 
 Now keep the same eight rows. Suppose you correctly flag three NOVA 4 products and incorrectly flag two products from the other groups. Precision is `3 / 5 = 0.60`, recall is `3 / 4 = 0.75`, and NOVA 4 F1 is about 0.667. The numerator is the same for precision and recall. What changes is which group of rows you divide by.
 
-A **confusion matrix** makes the counts visible. In this project, rows are recorded groups and columns are predicted groups. For the real LightGBM result, the NOVA 2 diagonal cell is 1,735. The NOVA 2 row totals 1,755, so recall is `1,735 / 1,755 = 0.9886`. The predicted NOVA 2 column totals 1,747, so precision is `1,735 / 1,747 = 0.9931`. Its NOVA 2 F1 is about 0.9909. [LightGBM confusion counts](../nova/results/full/confusion_lightgbm.csv)
+A **confusion matrix** makes the counts visible. In this project, rows are recorded groups and columns are predicted groups. For the real LightGBM result, the NOVA 2 diagonal cell is 1,735. The NOVA 2 row totals 1,755, so recall is `1,735 / 1,755 = 0.9886`. The predicted NOVA 2 column totals 1,747, so precision is `1,735 / 1,747 = 0.9931`. Its NOVA 2 F1 is about 0.9909. [LightGBM confusion counts](../submission/full/confusion_lightgbm.csv)
 
-![LightGBM confusion matrix as raw counts and as fractions of each recorded group](../nova/results/full/figures/confusion/lightgbm.png)
+![LightGBM confusion matrix as raw counts and as fractions of each recorded group](../submission/full/figures/confusion/lightgbm.png)
 
 ### Different metrics answer different questions
 
@@ -232,7 +232,7 @@ Model probabilities are aligned to indices 0–3 in the saved arrays. The predic
 | Stratified dummy | 0.2529 | 46.32% | 0.06 |
 | Majority dummy | 0.1951 | 64.01% | 0.01 |
 
-LightGBM led at **0.9911 macro-F1**, with a 95% product-bootstrap interval of **0.9896–0.9925**. The mean paired difference over XGBoost was about **0.0010**, positive in **99.4%** of the paired resamples. This is a small advantage with a consistent sign under these resamples. It describes the available test products. The Pareto plot helps compare speed and score when prediction latency is a constraint. [Full table](../nova/results/full/results_table.csv) · [Per-class metrics](../nova/results/full/per_class_metrics.csv) · [Evaluation summary](../nova/results/full/summary_evaluate.md) · [F1 versus latency](../nova/results/full/figures/results/pareto.png)
+LightGBM led at **0.9911 macro-F1**, with a 95% product-bootstrap interval of **0.9896–0.9925**. The mean paired difference over XGBoost was about **0.0010**, positive in **99.4%** of the paired resamples. This is a small advantage with a consistent sign under these resamples. It describes the available test products. The Pareto plot helps compare speed and score when prediction latency is a constraint. [Full table](../submission/full/results_table.csv) · [Per-class metrics](../submission/full/per_class_metrics.csv) · [Evaluation summary](../submission/full/summary_evaluate.md) · [F1 versus latency](../submission/full/figures/results/pareto.png)
 
 ## Run experiments that explain the score
 
@@ -250,16 +250,16 @@ A high overall score says the combined inputs are useful. To find out which ones
 
 The **label recoverability ratio** (LRR) starts at the majority baseline. For ingredients, the gain is roughly `0.9256 − 0.1951 = 0.7305`. All five groups gain `0.9911 − 0.1951 = 0.7960`. Dividing `0.7305 / 0.7960` gives about 91.8%. This explains why the percentage in the table differs from the raw macro-F1.
 
-Two groups can provide overlapping clues, so a group’s gain depends on which other groups are already available. With just groups A and B, group A’s **Shapley** contribution averages the gain from adding A first and the gain from adding A after B. The same principle extends to all five groups. The project enumerates 32 subsets, using a common 40,000-row tuning sample and 200-tree fits. The empty subset is the majority baseline. Ingredients had the largest contribution, **+0.3467 macro-F1**, and the five contributions sum to about 0.7915 for that separate experiment. [Ablation scores](../nova/results/full/group_ablation.csv) · [Group Shapley scores](../nova/results/full/group_shapley.csv)
+Two groups can provide overlapping clues, so a group’s gain depends on which other groups are already available. With just groups A and B, group A’s **Shapley** contribution averages the gain from adding A first and the gain from adding A after B. The same principle extends to all five groups. The project enumerates 32 subsets, using a common 40,000-row tuning sample and 200-tree fits. The empty subset is the majority baseline. Ingredients had the largest contribution, **+0.3467 macro-F1**, and the five contributions sum to about 0.7915 for that separate experiment. [Ablation scores](../submission/full/group_ablation.csv) · [Group Shapley scores](../submission/full/group_shapley.csv)
 
-![Held-out macro-F1 for each information group, with the majority baseline marked](../nova/results/full/figures/groups/single_groups.png)
+![Held-out macro-F1 for each information group, with the majority baseline marked](../submission/full/figures/groups/single_groups.png)
 
 ### Ask how a rule or a fitted model makes a decision
 
-- **Approximate marker rule.** Instead of learning thresholds, hand-write decisions using recognizable ingredient and additive patterns. The project checks group-4 markers first, then simpler rules for lower groups. It abstains when ingredient tags are missing. It covered 94.9% of test products and reached 0.6947 macro-F1 on the rows it covered. A fitted depth-five tree using ingredients and additives reached 0.8211 macro-F1. Broad rule matches and missing tags can explain part of the difference. [Rule analysis](../nova/results/full/summary_rule.md) · [Disagreement sample](../nova/results/full/disagreements_sample.csv)
-- **TreeSHAP.** Pick a product and a class. Ask how the features contribute to the fitted tree model’s raw score relative to a reference value. A positive attribution raises that class’s score under the explainer and a negative one lowers it. The study summarizes absolute magnitudes across up to 3,000 test products. These are explanations of one fitted model. The group Shapley experiment above uses refitted models and explains gains in test macro-F1. [TreeExplainer documentation](https://shap.readthedocs.io/en/latest/generated/shap.TreeExplainer.html) · [Grouped SHAP plot](../nova/results/full/figures/shap/group_importance.png)
-- **Permutation importance.** Shuffle one feature’s values across test rows, breaking the match between each row and that feature while keeping the fitted model fixed. Measure how much macro-F1 changes. Correlated inputs can substitute for each other, so a small drop does not establish that an input is irrelevant. On the top 30 SHAP-ranked features, the two importance ranks had Spearman correlation 0.787. [Permutation table](../nova/results/full/permutation_importance.csv)
-- **Errors by subgroup.** Audit individual mistakes and check rates across country, ingredient availability, counts, and completeness. The biggest directional confusion for LightGBM was NOVA 4 predicted as NOVA 3, with 113 products. Compare subgroup rates together with their sample sizes. The PNNS slice here reflects a missing field in the publisher schema. [Error plots](../nova/results/full/figures/errors/) · [Confident errors](../nova/results/full/confident_errors.csv)
+- **Approximate marker rule.** Instead of learning thresholds, hand-write decisions using recognizable ingredient and additive patterns. The project checks group-4 markers first, then simpler rules for lower groups. It abstains when ingredient tags are missing. It covered 94.9% of test products and reached 0.6947 macro-F1 on the rows it covered. A fitted depth-five tree using ingredients and additives reached 0.8211 macro-F1. Broad rule matches and missing tags can explain part of the difference. [Rule analysis](../submission/full/summary_rule.md)
+- **TreeSHAP.** Pick a product and a class. Ask how the features contribute to the fitted tree model’s raw score relative to a reference value. A positive attribution raises that class’s score under the explainer and a negative one lowers it. The study summarizes absolute magnitudes across up to 3,000 test products. These are explanations of one fitted model. The group Shapley experiment above uses refitted models and explains gains in test macro-F1. [TreeExplainer documentation](https://shap.readthedocs.io/en/latest/generated/shap.TreeExplainer.html) · [Grouped SHAP plot](../submission/full/figures/shap/group_importance.png)
+- **Permutation importance.** Shuffle one feature’s values across test rows, breaking the match between each row and that feature while keeping the fitted model fixed. Measure how much macro-F1 changes. Correlated inputs can substitute for each other, so a small drop does not establish that an input is irrelevant. On the top 30 SHAP-ranked features, the two importance ranks had Spearman correlation 0.787. [Permutation table](../submission/full/permutation_importance.csv)
+- **Errors by subgroup.** Audit individual mistakes and check rates across country, ingredient availability, counts, and completeness. The biggest directional confusion for LightGBM was NOVA 4 predicted as NOVA 3, with 113 products. Compare subgroup rates together with their sample sizes. The PNNS slice here reflects a missing field in the publisher schema. [Error plots](../submission/full/figures/errors/) · [Explanation summary](../submission/full/summary_explain.md)
 
 ### Change the evaluation question deliberately
 
@@ -272,9 +272,9 @@ Two groups can provide overlapping clues, so a group’s gain depends on which o
 | What if brands are allowed to cross the split? | Repartition the same pool with an ordinary stratified split. Fit a fresh feature builder and LightGBM. | Macro-F1 was 0.9914 on that split and 0.9911 with grouped brands. The random split shared 6,647 brands. The difference is small and compares two different test partitions. |
 | How well does a model transfer outside one country group? | Fit using products with France as their first country tag and compare the French and known non-French subsets of the brand-disjoint test. The first tag is a grouping convention. | The France-trained model reached 0.9908 macro-F1 for France and 0.9794 for non-France. Differences in product mix or information availability could contribute. |
 
-[Diagnostic summary](../nova/results/full/summary_extra.md) · [Label audit](../nova/results/full/label_issues_summary.csv) · [Reliability plot](../nova/results/full/figures/extra/reliability.png) · [Cleanlab method](https://docs.cleanlab.ai/stable/cleanlab/filter.html) · [UMAP guide](https://umap-learn.readthedocs.io/en/latest/parameters.html)
+[Diagnostic summary](../submission/full/summary_extra.md) · [Label audit](../submission/full/label_issues_summary.csv) · [Reliability plot](../submission/full/figures/extra/reliability.png) · [Cleanlab method](https://docs.cleanlab.ai/stable/cleanlab/filter.html) · [UMAP guide](https://umap-learn.readthedocs.io/en/latest/parameters.html)
 
-![Learning curves showing how held-out macro-F1 changes as the number of training products increases](../nova/results/full/figures/extra/learning_curves.png)
+![Learning curves showing how held-out macro-F1 changes as the number of training products increases](../submission/full/figures/extra/learning_curves.png)
 
 ## Follow one real prediction
 
@@ -323,9 +323,9 @@ Read [`nova/run_all.py`](../nova/run_all.py) first if you want the sequence. If 
 | `nova/data/split_full.json` | The ordered lists of train and test barcodes. |
 | `nova/data/matrices_full.npz` | Tabular arrays `X_train` and `X_test` of shapes `(120000, 649)` and `(30000, 649)`, class arrays `y_train` and `y_test`, and `groups_train`. |
 | `nova/models/full/feature_builder.joblib` and the model `.joblib` bundles | Fitted schema and estimators. Bundles also record input type, settings, and fit time. The text bundle includes its vectorizer. Joblib executes code during deserialization, so use trusted files. |
-| [`ALL_SUMMARIES.md`](../nova/results/full/ALL_SUMMARIES.md) | The findings from all stages and the complete metric table in one place. |
-| [`tuning/`](../nova/results/full/tuning/) and [`best_params/`](../nova/results/full/best_params/) | The settings compared, their CV scores, and the selected configurations. |
-| [`figures/`](../nova/results/full/figures/) and result CSVs | Measured evidence for reports and diagnostic claims. Pair each CSV with its stage summary to understand the protocol. |
+| [`ALL_SUMMARIES.md`](../submission/full/ALL_SUMMARIES.md) | The findings from all stages and the complete metric table in one place. |
+| [`tuning/`](../submission/full/tuning/) and [`best_params/`](../submission/full/best_params/) | The settings compared, their CV scores, and the selected configurations. |
+| [`figures/`](../submission/full/figures/) and result CSVs | Measured evidence for reports and diagnostic claims. Pair each CSV with its stage summary to understand the protocol. |
 
 ## Read or run the pipeline
 
@@ -349,7 +349,7 @@ Get-Content -LiteralPath 'nova/results/full/console.log' -Tail 25
 & .\.venv\Scripts\python.exe nova/run_all.py --mode smoke
 ```
 
-`--only` selects stages whose inputs already exist. `--skip` omits stages. `--force` rebuilds specified stages. For example, `--only evaluate --force evaluate` recomputes evaluation from saved bundles. Without a forced rebuild, the runner checks completion stamps and reuses current outputs. It locks the workspace while writing shared pipeline artifacts. During the interrupted full run, five validated saved bundles were reused at restart. Training continued from the first unfinished model. Because trial files are committed at the end of a model’s search, an unfinished search may repeat on restart. The full run then completed with exit status zero. [Run log](../nova/results/full/run_log.csv) · [Console log](../nova/results/full/console.log)
+`--only` selects stages whose inputs already exist. `--skip` omits stages. `--force` rebuilds specified stages. For example, `--only evaluate --force evaluate` recomputes evaluation from saved bundles. Without a forced rebuild, the runner checks completion stamps and reuses current outputs. It locks the workspace while writing shared pipeline artifacts. During the interrupted full run, five validated saved bundles were reused at restart. Training continued from the first unfinished model. Because trial files are committed at the end of a model’s search, an unfinished search may repeat on restart. The full run then completed with exit status zero. [Run log](../submission/full/run_log.csv)
 
 ### A read-only check you can try
 
@@ -401,4 +401,4 @@ Work out each answer from the definition before checking it below.
 | Is a 0.99 probability on one correct product evidence that the whole model is calibrated? | Calibration needs many predictions to compare confidence buckets with observed correctness. One row shows only that product’s estimate and outcome. |
 | Where would you verify a claim about unseen brands and its impact on performance? | Start with `split.py` and `split_summary.csv` for the grouping protocol. Then read `split_ablation.csv` to compare with the separate random-split diagnostic. |
 
-For more oral-exam practice, see the [60-question viva guide](NOVA_viva_guide.md). The [full results](../nova/results/full/ALL_SUMMARIES.md) connect the concepts to the recorded experiment.
+For more oral-exam practice, see the [60-question viva guide](NOVA_viva_guide.md). The [full results](../submission/full/ALL_SUMMARIES.md) connect the concepts to the recorded experiment.

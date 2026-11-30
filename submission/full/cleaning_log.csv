@@ -1,0 +1,15 @@
+rule,rows_affected,description
+strip_strings,28539,Trim whitespace and treat empty strings as missing
+missing_code,0,Drop products without a usable barcode
+deduplicate_code,21,"Keep the most complete row for a barcode, breaking ties by source order"
+nutrient_range,16590,Clear values outside physical mass/energy bounds
+sugars_100g_exceeds_total,2213,Clear sugars_100g when it exceeds carbohydrates_100g
+saturated_fat_100g_exceeds_total,2560,Clear saturated_fat_100g when it exceeds fat_100g
+mass_balance,19664,Clear suspect mass values when at least three sum to more than 105 g
+sodium_to_salt,19380,"Fill missing salt using plausible sodium × 2.5, then drop sodium"
+energy_inconsistent,30352,Flag energy differing from the nutrient estimate by over 50%
+remove_label_tags,403,Remove explicit NOVA and ultra-processed tags
+normalize_brand,1120022,"Use first brand, with 205,378 unique unbranded groups"
+derive_ingredients_n,1064734,Count comma-separated values in ingredients_tags
+derive_additives_n,0,Count comma-separated values in additives_tags
+add_optional_columns,1120022,"Missing source columns filled with NaN: main_category, pnns_groups_1, pnns_groups_2"

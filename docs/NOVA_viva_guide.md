@@ -8,7 +8,7 @@
 
 **3. Where do the products and labels come from?** Contributors add package information through the OFF app and website. OFF derives the NOVA label using ingredient, additive and category markers. The pipeline retains valid labels from 1 through 4.
 
-**4. Which dataset snapshot did you use?** The dataset card records the exact publisher URL, download timestamp and counts before cleaning. Both real-data modes share that same snapshot. [Dataset card](../nova/data/DATASET_CARD.md)
+**4. Which dataset snapshot did you use?** The dataset card records the exact publisher URL, download timestamp and counts before cleaning. Both real-data modes share that same snapshot. [Dataset card](../submission/DATASET_CARD.md)
 
 **5. What do the data licences cover?** ODbL applies to the database, DbCL to its contents and CC BY-SA to product images. The pipeline uses product records and derives tabular and text features from them. [Open Food Facts licence guidance](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/)
 
@@ -120,11 +120,11 @@
 
 ## Results
 
-**51. Which model led the full run?** LightGBM led with macro-F1 0.9911 (95% CI 0.9896 to 0.9925) and 99.33% accuracy. [Full results](../nova/results/full/results_table.md)
+**51. Which model led the full run?** LightGBM led with macro-F1 0.9911 (95% CI 0.9896 to 0.9925) and 99.33% accuracy. [Full results](../submission/full/results_table.md)
 
-**52. How do you compare the two leading models?** The paired bootstrap evaluates both prediction vectors on the same resampled test rows. The summary records the mean score difference and the fraction of draws that favor the leader. [Evaluation summary](../nova/results/full/summary_evaluate.md)
+**52. How do you compare the two leading models?** The paired bootstrap evaluates both prediction vectors on the same resampled test rows. The summary records the mean score difference and the fraction of draws that favor the leader. [Evaluation summary](../submission/full/summary_evaluate.md)
 
-**53. What should you consult when choosing a model under a latency budget?** The F1 versus latency plot and its Pareto frontier show the trade-off. The per-class table shows how a faster option treats classes of interest. [Latency plot](../nova/results/full/figures/results/pareto.png)
+**53. What should you consult when choosing a model under a latency budget?** The F1 versus latency plot and its Pareto frontier show the trade-off. The per-class table shows how a faster option treats classes of interest. [Latency plot](../submission/full/figures/results/pareto.png)
 
 ## Extra analyses
 

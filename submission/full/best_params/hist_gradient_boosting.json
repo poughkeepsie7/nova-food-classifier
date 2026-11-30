@@ -1,0 +1,8 @@
+{
+  "balanced": true,
+  "max_iter": 348,
+  "learning_rate": 0.18548898342611833,
+  "max_leaf_nodes": 18,
+  "min_samples_leaf": 55,
+  "l2_regularization": 1.1856523603954902e-06
+}

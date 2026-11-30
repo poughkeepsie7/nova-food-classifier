@@ -1,0 +1,3 @@
+test_country,n_train,n_test,macro_f1
+France,31302,8015,0.9907510465637945
+Non-France,31302,21862,0.9794148079874221

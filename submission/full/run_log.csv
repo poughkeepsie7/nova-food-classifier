@@ -1,0 +1,14 @@
+step,status,seconds
+data,skipped,0.0
+clean,skipped,0.0
+split,skipped,0.0
+eda,skipped,0.0
+features,skipped,0.0
+tune_train,done,14258.084812999936
+pca,done,298.9900362000335
+dt,done,144.36521820002235
+evaluate,done,32.866671999916434
+groups,done,184.344883200014
+rule,done,7.4688326000468805
+explain,done,34.18343309999909
+extra,done,353.638739899965

@@ -32,9 +32,9 @@ The project follows a product by barcode from the Open Food Facts export to a ro
 
 ## Reading the boosting comparison
 
-AdaBoost changes the weights of the training examples. Classical gradient boosting fits trees to successive loss gradients and searches splits on the input feature values. The histogram variants aggregate candidate thresholds into bins. XGBoost, LightGBM and CatBoost also differ in their growth strategies and regularization. This run uses the same numeric representation, so native category encoding is outside the comparison. Classical gradient boosting fits fewer products in its final training step, which matters when comparing fit times. [Model timings and scores](../nova/results/full/results_table.md)
+AdaBoost changes the weights of the training examples. Classical gradient boosting fits trees to successive loss gradients and searches splits on the input feature values. The histogram variants aggregate candidate thresholds into bins. XGBoost, LightGBM and CatBoost also differ in their growth strategies and regularization. This run uses the same numeric representation, so native category encoding is outside the comparison. Classical gradient boosting fits fewer products in its final training step, which matters when comparing fit times. [Model timings and scores](../submission/full/results_table.md)
 
-Compare elapsed training time and prediction latency separately. Many small trees can have a different fit and inference profile from fewer deep trees. Use the held-out per-class scores to understand whether a gain came primarily from common NOVA groups or extended to NOVA 2 and NOVA 3. [Per-class metrics](../nova/results/full/per_class_metrics.csv) · [F1 and latency](../nova/results/full/figures/results/pareto.png)
+Compare elapsed training time and prediction latency separately. Many small trees can have a different fit and inference profile from fewer deep trees. Use the held-out per-class scores to understand whether a gain came primarily from common NOVA groups or extended to NOVA 2 and NOVA 3. [Per-class metrics](../submission/full/per_class_metrics.csv) · [F1 and latency](../submission/full/figures/results/pareto.png)
 
 ## One product from the full holdout
 

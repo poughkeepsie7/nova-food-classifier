@@ -2,25 +2,27 @@
 
 Full experiment on the Open Food Facts product database · November 2026
 
+Team of five students, as confirmed by the course instructor.
+
 ## 1 Introduction & dataset
 
 This study predicts the NOVA groups recorded by Open Food Facts (OFF). NOVA 1 covers unprocessed or minimally processed foods, NOVA 2 processed culinary ingredients, NOVA 3 processed foods, and NOVA 4 ultra-processed foods. Contributors record package information through the OFF app and website. OFF derives labels using ingredient, additive, and category markers. The experiment measures agreement with those recorded labels.
 
-The publisher Parquet snapshot contains 4,807,583 products, of which 1,120,043 have valid NOVA labels. Its archive timestamp was November 27, 2026 at 21:38 UTC. The requested CSV endpoint returned HTTP 403, so both real-data runs used the same checksum-verified publisher Parquet revision. The database is under ODbL, its contents under DbCL, and images under CC BY-SA. [Pinned export](https://huggingface.co/datasets/openfoodfacts/product-database/resolve/e49264ae39d1fb35f7abbc4915dbe715af06345b/food.parquet) · [Local dataset card](../nova/data/DATASET_CARD.md)
+The publisher Parquet snapshot contains 4,807,583 products, of which 1,120,043 have valid NOVA labels. Its archive timestamp was November 27, 2026 at 21:38 UTC. The requested CSV endpoint returned HTTP 403, so both real-data runs used the same checksum-verified publisher Parquet revision. The database is under ODbL, its contents under DbCL, and images under CC BY-SA. [Pinned export](https://huggingface.co/datasets/openfoodfacts/product-database/resolve/e49264ae39d1fb35f7abbc4915dbe715af06345b/food.parquet) · [Local dataset card](../submission/DATASET_CARD.md)
 
 ## 2 Exploratory analysis
 
-NOVA 4 accounted for 64.0% of training products and NOVA 2 for 5.8%. Ingredient and additive fields had some of the largest class differences in missingness. The single-feature leakage scan found no feature with macro-F1 of 0.85 or higher. The joint signal from marker-related features remains strong, as the ablations show. [Class distribution](../nova/results/full/figures/eda/class_distribution.png) · [Missingness by class](../nova/results/full/figures/eda/missingness_by_class.png) · [EDA summary](../nova/results/full/summary_eda.md)
+NOVA 4 accounted for 64.0% of training products and NOVA 2 for 5.8%. Ingredient and additive fields had some of the largest class differences in missingness. The single-feature leakage scan found no feature with macro-F1 of 0.85 or higher. The joint signal from marker-related features remains strong, as the ablations show. [Class distribution](../submission/full/figures/eda/class_distribution.png) · [Missingness by class](../submission/full/figures/eda/missingness_by_class.png) · [EDA summary](../submission/full/summary_eda.md)
 
 ## 3 Cleaning & preprocessing decisions with reasons
 
-Cleaning retained 1,120,022 products after resolving 21 duplicate barcodes. Keeping the most complete record preserves fields needed for joins and feature generation. Nutrient range and mass-balance checks cleared implausible measurements. The pipeline filled missing salt from plausible sodium values and flagged large energy inconsistencies. It removed explicit NOVA and ultra-processed tags before building features. The Parquet source lacked `main_category` and both PNNS fields, so the pipeline used available category tags and treated those missing fields as unavailable. [Cleaning audit](../nova/results/full/cleaning_log.csv)
+Cleaning retained 1,120,022 products after resolving 21 duplicate barcodes. Keeping the most complete record preserves fields needed for joins and feature generation. Nutrient range and mass-balance checks cleared implausible measurements. The pipeline filled missing salt from plausible sodium values and flagged large energy inconsistencies. It removed explicit NOVA and ultra-processed tags before building features. The Parquet source lacked `main_category` and both PNNS fields, so the pipeline used available category tags and treated those missing fields as unavailable. [Cleaning audit](../submission/full/cleaning_log.csv)
 
 <!-- page -->
 
 ## 4 Train/test split design
 
-The stratified full sample contained 150,000 products. The pipeline assigned 120,000 to training and 30,000 to test, with no shared normalized brands or barcodes. Unbranded products received barcode-specific groups. Grouped cross-validation and tuning took place within the training partition. [Split counts](../nova/results/full/split_summary.csv)
+The stratified full sample contained 150,000 products. The pipeline assigned 120,000 to training and 30,000 to test, with no shared normalized brands or barcodes. Unbranded products received barcode-specific groups. Grouped cross-validation and tuning took place within the training partition. [Split counts](../submission/full/split_summary.csv)
 
 | NOVA group | Training products | Test products | Test share |
 | --- | ---: | ---: | ---: |
@@ -31,19 +33,19 @@ The stratified full sample contained 150,000 products. The pipeline assigned 120
 
 ## 5 Feature engineering
 
-The tabular encoding has 649 columns across nutrition, additives, ingredients, category, and metadata. Nutrition combines measurements, safe ratios, and missingness indicators. Training frequencies define the tag vocabularies and known brand frequencies. The text classifier uses sparse character n-gram TF-IDF from ingredient lists. The pipeline excludes derived Nutri-Score values. [Feature list](../nova/results/full/feature_list.csv)
+The tabular encoding has 649 columns across nutrition, additives, ingredients, category, and metadata. Nutrition combines measurements, safe ratios, and missingness indicators. The text classifier uses sparse character n-gram TF-IDF from ingredient lists. OFF supplies parsed ingredient and additive tags and category and food-group taxonomies. The metadata group includes country tags, brand frequency, record completeness, scan counts, and a product-name presence flag. The pipeline excludes the derived Nutri-Score and explicit NOVA tags. [Feature list](../submission/full/feature_list.csv)
 
 ## 6 Model setup & tuning
 
-The comparison includes two dummy baselines, a decision tree, random forest, six boosting variants, and logistic regression on tabular, PCA, and ingredient-text inputs. Optuna selected candidates by grouped CV macro-F1 on the 40,000-product tuning sample. Classical gradient boosting used a stratified 40,000-product final fit. LightGBM’s selected configuration used 695 trees with a 19-leaf limit and achieved 0.9869 CV macro-F1. [Tuned parameters and fits](../nova/results/full/summary_tune_train.md)
+The comparison includes two dummy baselines, a decision tree, random forest, six boosting variants, and logistic regression on tabular, PCA, and ingredient-text inputs. Optuna selected candidates by grouped CV macro-F1 on 40,000 training products. Tag vocabularies, brand frequencies, and TF-IDF were fitted once on the full training partition before CV. The optimization therefore reused those encodings across folds. Classical gradient boosting used a stratified 40,000-product final fit. LightGBM’s 695-tree, 19-leaf configuration scored 0.9869 in this validation setup. [Tuned parameters and fits](../submission/full/summary_tune_train.md)
 
-The PCA sweep selected 388 components, the dimension at 95% cumulative variance. PCA logistic regression scored 0.9765 in tuning CV, compared with 0.9825 for logistic regression on all tabular features. The decision-tree depth sweep peaked at 0.9630 CV macro-F1 with unrestricted depth. One-standard-error pruning selected an alpha of 0.00003109 with 529 leaves in the pruning split. [PCA comparison](../nova/results/full/figures/pca/f1_vs_components.png) · [Tree depth curve](../nova/results/full/figures/dt/depth_curve.png)
+The PCA sweep selected 388 components, corresponding to 95% cumulative variance. The PCA and plain logistic pipelines refit their imputation and scaling per CV fold, and the PCA pipeline also refit its projection. Their tuning scores were 0.9765 and 0.9825, respectively. The tree benchmark used depth 29 and pruning alpha 0.00009336, selected jointly with the other settings by Optuna. A separate pruning sweep chose alpha 0.00003109 under the one-standard-error rule. [PCA comparison](../submission/full/figures/pca/f1_vs_components.png) · [Tree analysis](../submission/full/summary_dt.md)
 
 <!-- page -->
 
 ## 7 Results
 
-LightGBM led at 0.9911 macro-F1, with a 95% bootstrap interval from 0.9896 to 0.9925 and 99.33% accuracy. The majority baseline scored 0.1951 macro-F1. In paired resampling, LightGBM’s mean macro-F1 advantage over XGBoost was 0.0010. It scored higher in 99.4% of resamples. Latency is measured on the local machine. [All model metrics](../nova/results/full/results_table.csv) · [F1 vs. latency](../nova/results/full/figures/results/pareto.png)
+LightGBM led at 0.9911 macro-F1, with a 95% bootstrap interval from 0.9896 to 0.9925 and 99.33% accuracy. The majority baseline scored 0.1951 macro-F1. In paired resampling, LightGBM’s mean macro-F1 advantage over XGBoost was 0.0010. It scored higher in 99.4% of resamples. Latency is measured on the local machine. [All model metrics](../submission/full/results_table.csv) · [F1 vs. latency](../submission/full/figures/results/pareto.png)
 
 ### Overall accuracy and discrimination
 
@@ -125,34 +127,50 @@ LightGBM led at 0.9911 macro-F1, with a 95% bootstrap interval from 0.9896 to 0.
 
 ## 8 Extra analysis
 
-### Information-group recovery
+The selected activities are B, C, and E. Each comparison covers the same 13 fitted models on the same 30,000 held-out products. Replaying the saved bundles reproduced all 13 original confusion matrices. [Submission artifacts](../submission/README.md)
 
-Ingredient-only LightGBM reached 0.9256 macro-F1 and recovered 91.8% of the all-groups gain over the majority baseline. Nutrition alone reached 0.6237 and recovered 53.8% of that gain. Category alone reached 0.6975, additives alone 0.3631, and metadata alone 0.3127. Ingredients had the largest group Shapley contribution at +0.3467 macro-F1 on the shared subsample. [Ablation table](../nova/results/full/group_ablation.csv) · [Group Shapley values](../nova/results/full/group_shapley.csv)
+### B. Data and Prediction Visualization
 
-![Figure 1. Held-out macro-F1 for each individual feature group](../nova/results/full/figures/groups/single_groups.png)
+The training distribution and missingness plots describe the inputs. The test recall chart compares how often each model recovers each recorded group. The majority baseline assigns every product to NOVA 4. LightGBM recovered 98.86% of NOVA 2, the least common group. NOVA 3 recall was 99.58% for LightGBM, 92.66% for random forest, and 88.08% for the ingredient-only text classifier. [Training class distribution](../submission/full/figures/eda/class_distribution.png) · [Confusion matrices](../submission/full/figures/confusion/) · [One-vs-rest ROC curves](../submission/full/figures/roc/)
 
-### Marker rule and errors
+![Figure 1. Recall by model and recorded NOVA group](../submission/full/figures/comparison/recall_by_class.png)
 
-The approximate marker rule covered 94.9% of test products. On covered products it reached 93.6% accuracy and 0.6947 macro-F1. The depth-five tree using additives and ingredients reached 0.8211 macro-F1. LightGBM most often confused NOVA 4 with NOVA 3, making 113 errors in that direction. SHAP and permutation rankings had a Spearman correlation of 0.787 on the top 30 features. [Rule confusion matrix](../nova/results/full/figures/rule/rule_confusion.png) · [Grouped SHAP](../nova/results/full/figures/shap/group_importance.png) · [Error slices](../nova/results/full/figures/errors/)
+### C. Model Efficiency
+
+LightGBM led in macro-F1 and took 30.66 ms per 1,000 prepared rows. CatBoost gave up 0.0036 macro-F1 and took 1.71 ms on the same batch scale. Saved assets occupied 6.61 MiB for LightGBM, 6.72 MiB for CatBoost, and 71.65 MiB for random forest. Asset sizes include the shared tabular feature builder where applicable. Fit timings cover the final estimator fit. Prediction timings exclude feature preparation and model loading. The classical booster took about 1,905 seconds even with a smaller fit sample. [All efficiency measurements](../submission/full/model_efficiency.csv) · [F1 versus latency](../submission/full/figures/results/pareto.png) · [Asset sizes](../submission/full/figures/comparison/model_sizes.png)
+
+<!-- page -->
+
+### E. Error Analysis
+
+The most frequent directional error was between NOVA 3 and 4 for all 13 models. LightGBM predicted NOVA 3 for 113 NOVA 4 products, while random forest predicted NOVA 4 for 334 NOVA 3 products. The models also differed when ingredient text was unavailable. The text classifier's error rate rose from 5.43% on products with text to 11.76% on products without it. In the 1,437-product missing-text slice, 1,268 products were NOVA 2 and none were NOVA 3 or 4. Several tabular models classified this slice perfectly. This class mix and the remaining tabular inputs help explain why a low error rate there does not establish general resilience to missing text. [Error pairs for all models](../submission/full/error_summary.csv) · [Matched slices and class support](../submission/full/error_slices.csv)
+
+![Figure 2. Errors with and without ingredient text](../submission/full/figures/comparison/errors_by_ingredient_text.png)
+
+### Supplementary information-group and marker analyses
+
+Ingredient-only LightGBM reached 0.9256 macro-F1, recovering 91.8% of the all-groups gain over the majority baseline. Nutrition alone reached 0.6237, category 0.6975, additives 0.3631, and metadata 0.3127. Removing the entire metadata group left LightGBM at **0.9903 macro-F1**, compared with **0.9911** using all groups. The reduced configuration combines nutrition, ingredients, additives, and categories and still uses OFF-derived tags. It excludes OFF completeness and scan counts along with the other metadata. The approximate marker rule scored 0.6947 macro-F1 on the 94.9% of products it covered. [Ablation table](../submission/full/group_ablation.csv) · [Group Shapley values](../submission/full/group_shapley.csv) · [Rule confusion matrix](../submission/full/figures/rule/rule_confusion.png)
 
 <!-- page -->
 
 ### Label quality, ordinal agreement, and calibration
 
-Cleanlab flagged 121 of 40,000 tuning products for review. Removing those products left LightGBM test macro-F1 at 0.9911 to four decimals. The leading test model achieved 0.9918 quadratic weighted kappa and an ordinal mean absolute error of 0.0096 NOVA groups. In the separate calibration experiment, isotonic calibration increased test expected calibration error from 0.0031 to 0.0142 and reduced macro-F1 from 0.9910 to 0.9904. [Label audit](../nova/results/full/label_issues_summary.csv) · [Reliability plot](../nova/results/full/figures/extra/reliability.png)
+Cleanlab flagged 121 of 40,000 tuning products for review. Removing those products left LightGBM test macro-F1 at 0.9911 to four decimals. The leading test model achieved 0.9918 quadratic weighted kappa and an ordinal mean absolute error of 0.0096 NOVA groups. In the separate calibration experiment, isotonic calibration increased test expected calibration error from 0.0031 to 0.0142 and reduced macro-F1 from 0.9910 to 0.9904. [Label audit](../submission/full/label_issues_summary.csv) · [Reliability plot](../submission/full/figures/extra/reliability.png)
 
 ### 2D structure, learning curves, and transfer
 
-On the fitted UMAP views, 15-nearest-neighbor CV accuracy was 0.6791 for nutrition and 0.7831 with all features. LightGBM macro-F1 increased from 0.9722 with 5% of the training data to 0.9911 with all training products. A random split reached 0.9914 and shared 6,647 brands across partitions. That small difference leaves the size of any brand leakage effect uncertain. France-trained LightGBM scored 0.9908 on French products and 0.9794 on non-French products. The country comparison omitted 123 test products with unknown primary country. [Full-feature UMAP](../nova/results/full/figures/extra/umap_all.png) · [Learning curves](../nova/results/full/figures/extra/learning_curves.png) · [Split study](../nova/results/full/split_ablation.csv) · [Country study](../nova/results/full/cross_country.csv)
+On the fitted UMAP views, 15-nearest-neighbor CV accuracy was 0.6791 for nutrition and 0.7831 with all features. LightGBM macro-F1 increased from 0.9722 with 5% of the training data to 0.9911 with all training products. A random split reached 0.9914 and shared 6,647 brands across partitions. That small difference leaves the size of any brand leakage effect uncertain. France-trained LightGBM scored 0.9908 on French products and 0.9794 on non-French products. The country comparison omitted 123 test products with unknown primary country. [Full-feature UMAP](../submission/full/figures/extra/umap_all.png) · [Learning curves](../submission/full/figures/extra/learning_curves.png) · [Split study](../submission/full/split_ablation.csv) · [Country study](../submission/full/cross_country.csv)
 
 ## 9 Limitations
 
 - The OFF labels are rule-derived. Ingredient and additive features can partly reconstruct the labeling process. The marker-rule implementation is approximate and its coverage depends on ingredient tags.
 - European and French representation, incomplete ingredient lists, and the use of a single snapshot limit generalization.
 - The full run samples 150,000 labelled products. Classical gradient boosting uses a smaller final training sample, which affects fit-time comparisons.
-- Feature vocabularies were fitted on the whole training partition before model CV, which can slightly inflate CV scores. The held-out products contributed no vocabulary data.
+- Cross-validation rows contributed to tag vocabularies, brand frequencies, and TF-IDF statistics. Tuning scores can therefore be optimistic, and the size of the effect is unknown. The held-out products took no part in feature fitting or model selection.
 - The reported intervals resample products from one holdout. They can understate dependence among products within the same held-out brand.
 
 ## 10 Conclusion
 
 LightGBM recovered the OFF NOVA label with 0.9911 macro-F1 on a brand-disjoint test set. Ingredient features accounted for the strongest individual signal, and nutrition alone reached 0.6237. Together, those findings quantify how much of the recorded label can be recovered from each kind of product information on this snapshot.
+
+The local dashboard opens the published benchmark and lets users inspect all 13 models. With the saved full-run ingredient bundle installed, it also takes an ingredient list and returns four fitted model scores. [Dashboard instructions](../README.md#interactive-dashboard)

@@ -1,4 +1,6 @@
-# Cleaning and preprocessing decision log
+# Historical cleaning and preprocessing decision log
+
+This log documents the initial `src/topic1/` workflow. The submitted `nova/` experiment has a separate [cleaning audit](../submission/full/cleaning_log.csv) and [methodology report](NOVA_report.md).
 
 This log distinguishes implemented rules from decisions that require inspection
 of the actual export. Fill in row counts from `data/processed/cleaning_summary.json`.

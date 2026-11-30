@@ -1,0 +1,22 @@
+|--- I__ingredients_n <= 6.50
+|   |--- I__has_ingredients_text <= 0.50
+|   |   |--- C__categories:en:waters <= 0.50
+|   |   |   |--- class: 1
+|   |   |--- C__categories:en:waters >  0.50
+|   |   |   |--- class: 0
+|   |--- I__has_ingredients_text >  0.50
+|   |   |--- N__proteins_kcal_share <= 0.01
+|   |   |   |--- class: 1
+|   |   |--- N__proteins_kcal_share >  0.01
+|   |   |   |--- class: 0
+|--- I__ingredients_n >  6.50
+|   |--- I__ingredients:en:flavouring <= 0.50
+|   |   |--- A__additives_n <= 1.50
+|   |   |   |--- class: 2
+|   |   |--- A__additives_n >  1.50
+|   |   |   |--- class: 3
+|   |--- I__ingredients:en:flavouring >  0.50
+|   |   |--- M__countries:en:spain <= 0.50
+|   |   |   |--- class: 3
+|   |   |--- M__countries:en:spain >  0.50
+|   |   |   |--- class: 3

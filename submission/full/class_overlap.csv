@@ -1,0 +1,3 @@
+features,method,n_products,knn_cv_accuracy
+nutrition,UMAP,10000,0.6790995536266284
+all,UMAP,10000,0.7831001756444391

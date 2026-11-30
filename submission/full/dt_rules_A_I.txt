@@ -1,0 +1,61 @@
+|--- I__ingredients_n <= 6.50
+|   |--- I__has_ingredients_text <= 0.50
+|   |   |--- class: 1
+|   |--- I__has_ingredients_text >  0.50
+|   |   |--- I__ingredients:en:salt <= 0.50
+|   |   |   |--- I__ingredients:en:oil-and-fat <= 0.50
+|   |   |   |   |--- I__ingredients:en:added-sugar <= 0.50
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- I__ingredients:en:added-sugar >  0.50
+|   |   |   |   |   |--- class: 1
+|   |   |   |--- I__ingredients:en:oil-and-fat >  0.50
+|   |   |   |   |--- I__ingredients:en:vegetable-oil-and-fat <= 0.50
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- I__ingredients:en:vegetable-oil-and-fat >  0.50
+|   |   |   |   |   |--- class: 1
+|   |   |--- I__ingredients:en:salt >  0.50
+|   |   |   |--- I__ingredients:en:cream <= 0.50
+|   |   |   |   |--- I__ingredients_n <= 3.50
+|   |   |   |   |   |--- class: 2
+|   |   |   |   |--- I__ingredients_n >  3.50
+|   |   |   |   |   |--- class: 2
+|   |   |   |--- I__ingredients:en:cream >  0.50
+|   |   |   |   |--- I__ingredients:en:cheese <= 0.50
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- I__ingredients:en:cheese >  0.50
+|   |   |   |   |   |--- class: 2
+|--- I__ingredients_n >  6.50
+|   |--- I__ingredients:en:flavouring <= 0.50
+|   |   |--- A__additives_n <= 1.50
+|   |   |   |--- I__ingredients:en:salt <= 0.50
+|   |   |   |   |--- I__ingredients:en:added-sugar <= 0.50
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- I__ingredients:en:added-sugar >  0.50
+|   |   |   |   |   |--- class: 2
+|   |   |   |--- I__ingredients:en:salt >  0.50
+|   |   |   |   |--- I__ingredients:en:monosaccharide <= 0.50
+|   |   |   |   |   |--- class: 2
+|   |   |   |   |--- I__ingredients:en:monosaccharide >  0.50
+|   |   |   |   |   |--- class: 3
+|   |   |--- A__additives_n >  1.50
+|   |   |   |--- A__additives_n <= 2.50
+|   |   |   |   |--- I__ingredients:en:monosaccharide <= 0.50
+|   |   |   |   |   |--- class: 3
+|   |   |   |   |--- I__ingredients:en:monosaccharide >  0.50
+|   |   |   |   |   |--- class: 3
+|   |   |   |--- A__additives_n >  2.50
+|   |   |   |   |--- A__additives_n <= 3.50
+|   |   |   |   |   |--- class: 3
+|   |   |   |   |--- A__additives_n >  3.50
+|   |   |   |   |   |--- class: 3
+|   |--- I__ingredients:en:flavouring >  0.50
+|   |   |--- I__ingredients:en:e211 <= 0.50
+|   |   |   |--- class: 3
+|   |   |--- I__ingredients:en:e211 >  0.50
+|   |   |   |--- A__additives_n <= 2.50
+|   |   |   |   |--- I__ingredients:en:minerals <= 0.50
+|   |   |   |   |   |--- class: 3
+|   |   |   |   |--- I__ingredients:en:minerals >  0.50
+|   |   |   |   |   |--- class: 0
+|   |   |   |--- A__additives_n >  2.50
+|   |   |   |   |--- class: 3

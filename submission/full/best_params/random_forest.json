@@ -1,0 +1,7 @@
+{
+  "balanced": false,
+  "n_estimators": 300,
+  "max_depth": 20,
+  "max_features": 0.2,
+  "min_samples_leaf": 1
+}

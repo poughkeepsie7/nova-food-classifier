@@ -2,6 +2,16 @@
 
 The pipeline in `nova/` predicts the four NOVA groups that are recorded by Open Food Facts. It compares tabular and ingredient-text models on a brand-disjoint test split and measures how much label information can be recovered from nutrition, additives, ingredients, categories and metadata.
 
+The course instructor confirmed a five-student team for this project.
+
+## Interactive dashboard
+
+From the repository root, start the local app with `python nova/app.py` and open [the dashboard](http://127.0.0.1:8501). On this project's Windows setup, use `& .\.venv\Scripts\python.exe nova/app.py`.
+
+The dashboard reads the published benchmark on a fresh clone using Python's standard library. Select any of the 13 models to see its confusion matrix, ROC curves, per-group metrics, timings, bundle size, and errors on matching product slices. The CSV and report are available in the app.
+
+Live ingredient prediction uses the full-run `tfidf_logreg.joblib` bundle at `nova/models/full/` and the dependencies in `nova/requirements.txt`. Use the saved bundle from the completed run if it is available. The results dashboard also works independently on machines without a copy of that bundle.
+
 ## Full-run results
 
 Trained on 120,000 products and evaluated on 30,000 held-out products from disjoint brands. The table shows the five highest-scoring models and the majority baseline.
@@ -15,7 +25,7 @@ Trained on 120,000 products and evaluated on 30,000 held-out products from disjo
 | hist_gradient_boosting |     0.9843 |     0.9893 | 0.9875 |             21.9630 |
 | majority               |     0.1951 |     0.6401 | 0.0000 |              0.0095 |
 
-The source is the checksum-verified Open Food Facts Parquet revision acquired November 27, 2026 at 21:38 UTC. The local fast run took about 42 minutes. The full run logged about 5¼ hours across its initial launch and resumed execution. [Pinned export](https://huggingface.co/datasets/openfoodfacts/product-database/resolve/e49264ae39d1fb35f7abbc4915dbe715af06345b/food.parquet) · [Project report](docs/NOVA_report.md) · [Report PDF](output/pdf/NOVA_report.pdf) · [Full results](nova/results/full/results_table.csv)
+The source is the checksum-verified Open Food Facts Parquet revision acquired November 27, 2026 at 21:38 UTC. The local fast run took about 42 minutes. The full run logged about 5¼ hours across its initial launch and resumed execution. [Pinned export](https://huggingface.co/datasets/openfoodfacts/product-database/resolve/e49264ae39d1fb35f7abbc4915dbe715af06345b/food.parquet) · [Dataset card](submission/DATASET_CARD.md) · [Project report](docs/NOVA_report.md) · [Report PDF](output/pdf/NOVA_report.pdf) · [Full results](submission/full/results_table.csv)
 
 [Study guide (HTML)](docs/NOVA_study_guide.html) · [Study guide (Markdown)](docs/NOVA_study_guide.md) · [Pipeline walkthrough](docs/NOVA_walkthrough.md) · [60-question viva guide](docs/NOVA_viva_guide.md)
 
@@ -48,6 +58,8 @@ Run the same command to resume. Use `--force <step>` to rebuild a stage, `--forc
 
 ## Results and files
 
+The submission includes **B. Data and Prediction Visualization**, **C. Model Efficiency**, and **E. Error Analysis** across all 13 saved models. [Submission index](submission/README.md)
+
 Start with `nova/results/<mode>/ALL_SUMMARIES.md`, then open `results_table.csv` for model metrics, `per_class_metrics.csv` for class-specific scores, `run_log.csv` for timings and `figures/` for plots. Trained bundles are in `nova/models/<mode>/`. Smoke scores describe generated data. Use the `full` results for the project report and headline results.
 
 | File | Purpose |
@@ -73,14 +85,17 @@ Start with `nova/results/<mode>/ALL_SUMMARIES.md`, then open `results_table.csv`
 | `nova/analysis_rule.py` | Reconstruct an approximate marker rule and compare errors |
 | `nova/analysis_explain.py` | Generate SHAP, permutation and subgroup error diagnostics |
 | `nova/analysis_extra.py` | Analyze label quality, calibration, embeddings and generalization |
+| `nova/publish_results.py` | Replay saved full-run models and publish aggregate comparisons |
+| `nova/app.py` and `nova/web/` | Browse the published benchmark and predict from ingredient text |
 
-OFF NOVA labels are rule-derived. Models with ingredient and additive features can recover parts of that rule. Interpret results alongside the nutrition-only and group-ablation scores, incomplete ingredient lists, the dataset's geographic skew and the single snapshot. The full run samples at most 150,000 products and caps classical gradient boosting at 40,000 training products. Feature vocabularies are fitted on the whole training split before CV, which can make CV scores slightly optimistic. The held-out test rows are excluded from vocabulary fitting.
+OFF NOVA labels are rule-derived. Models with ingredient and additive features can recover parts of that rule. LightGBM scored 0.9911 macro-F1 with all inputs and 0.9903 after removing the metadata group, which includes OFF record completeness and scan counts. The reduced model still uses OFF category and ingredient tags. Tag vocabularies, brand frequencies, and TF-IDF were fitted on all training rows before grouped cross-validation. This can affect tuning scores because validation rows influence those features. The brand-disjoint test rows were excluded from fitting and tuning. [Ablation table](submission/full/group_ablation.csv) · [Methodology and limitations](docs/NOVA_report.md#9-limitations)
 
-## Initial topic workflow
+## Historical topic workflow
 
-This repository contains the team's workflow for preparing Open Food Facts (OFF)
-product data and predicting the labeled NOVA group (1-4). Raw data is not stored
-in Git. See [`data/README.md`](data/README.md) for dataset provenance notes.
+The initial `src/topic1/` workflow was used for exploratory work on an 80/20
+random split of up to 100,000 products. The submitted experiment uses `nova/`
+and a brand-grouped split of 150,000 products. See [the historical data notes](data/README.md)
+for the initial workflow's inputs.
 
 Place one OFF CSV/TSV/Parquet export in `data/raw/`. The cleaner autodetects
 `nova_group` and `code` when present. Then run:
