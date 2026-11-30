@@ -2,8 +2,6 @@
 
 The pipeline in `nova/` predicts the four NOVA groups that are recorded by Open Food Facts. It compares tabular and ingredient-text models on a brand-disjoint test split and measures how much label information can be recovered from nutrition, additives, ingredients, categories and metadata.
 
-The course instructor confirmed a five-student team for this project.
-
 ## Interactive dashboard
 
 From the repository root, start the local app with `python nova/app.py` and open [the dashboard](http://127.0.0.1:8501). On this project's Windows setup, use `& .\.venv\Scripts\python.exe nova/app.py`.

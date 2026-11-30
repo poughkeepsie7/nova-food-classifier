@@ -1,6 +1,6 @@
 # NOVA benchmark submission
 
-The full run used a stratified sample of 150,000 Open Food Facts products, with 120,000 for training and 30,000 for a brand-disjoint holdout. The course instructor confirmed a five-student team. The benchmark evidence and dashboard use the completed run.
+The full run used a stratified sample of 150,000 Open Food Facts products, with 120,000 for training and 30,000 for a brand-disjoint holdout. The benchmark evidence and dashboard use the completed run.
 
 | Deliverable | Location |
 | --- | --- |

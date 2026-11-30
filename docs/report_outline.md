@@ -1,6 +1,6 @@
 # Topic 1 report outline
 
-This outline describes the submitted `nova/` experiment. The course instructor confirmed a five-student team. See [the final report](NOVA_report.md) and [submission artifacts](../submission/README.md).
+This outline describes the submitted `nova/` experiment. See [the final report](NOVA_report.md) and [submission artifacts](../submission/README.md).
 
 1. **Exploratory analysis**
    - OFF source, snapshot date, geographic/category scope, and row/column counts.

@@ -2,8 +2,6 @@
 
 Full experiment on the Open Food Facts product database · November 2026
 
-Team of five students, as confirmed by the course instructor.
-
 ## 1 Introduction & dataset
 
 This study predicts the NOVA groups recorded by Open Food Facts (OFF). NOVA 1 covers unprocessed or minimally processed foods, NOVA 2 processed culinary ingredients, NOVA 3 processed foods, and NOVA 4 ultra-processed foods. Contributors record package information through the OFF app and website. OFF derives labels using ingredient, additive, and category markers. The experiment measures agreement with those recorded labels.
