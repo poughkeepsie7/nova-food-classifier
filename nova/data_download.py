@@ -13,12 +13,14 @@ from datetime import datetime, timezone
 import os
 from pathlib import Path
 
+
 import numpy as np
 import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 import requests
 from tqdm import tqdm
+
 
 import config
 from utils import atomic_path, cli_parser, log, seed_everything, write_text
@@ -34,7 +36,7 @@ def _download(path: Path) -> None:
         response.raise_for_status()
         length = response.headers.get("Content-Length")
         expected = int(length) if length and not response.headers.get("Content-Encoding") else None
-        with part.open("wb") as stream, tqdm(total=expected, unit="B", unit_scale=True, desc="OFF download") as bar:
+        with part.open("wb") as stream, tqdm(total=expected, unit="B", unit_scale=True, desc="OFF export download") as bar:
             for block in response.iter_content(chunk_size=1024 * 1024):
                 stream.write(block)
                 bar.update(len(block))

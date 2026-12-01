@@ -46,7 +46,7 @@ for directory in (DATA_DIR, MODELS_DIR, RESULTS_DIR):
 
 
 def set_mode(mode: str) -> None:
-    """Select a supported mode and create its output directories."""
+    """Select a supported modes and create its output directories."""
     global MODE, MIN_TAG_COUNT
     if mode not in MODE_CFG:
         raise ValueError(f"Unknown NOVA mode: {mode}")
@@ -55,30 +55,25 @@ def set_mode(mode: str) -> None:
     (res_dir() / "best_params").mkdir(parents=True, exist_ok=True)
     (res_dir() / "tuning").mkdir(parents=True, exist_ok=True)
 
-
 def cfg() -> dict:
     """Return the current mode's experiment budget."""
     return MODE_CFG[MODE]
-
 
 def n_trials(model_name: str) -> int:
     """Return the mode-scaled trial count for a named model."""
     return max(2, round(N_TRIALS[model_name] * cfg()["trial_scale"]))
 
-
 def res_dir() -> Path:
-    """Return and create the current mode's results directory."""
+    """Return and create the current mode's results folder."""
     path = RESULTS_DIR / MODE
     path.mkdir(parents=True, exist_ok=True)
     return path
 
-
 def mod_dir() -> Path:
-    """Return and create the current mode's model directory."""
+    """Return and create the current modes model directory."""
     path = MODELS_DIR / MODE
     path.mkdir(parents=True, exist_ok=True)
     return path
-
 
 def fig_dir(area: str) -> Path:
     """Return and create the figure directory for an analysis area."""
@@ -86,14 +81,12 @@ def fig_dir(area: str) -> Path:
     path.mkdir(parents=True, exist_ok=True)
     return path
 
-
 def data_path(name: str) -> Path:
     """Return a data artifact path, isolating synthetic data in smoke mode."""
     directory = DATA_DIR / "smoke" if MODE == "smoke" else DATA_DIR
     path = directory / name
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
-
 
 def canonical(col: str) -> str:
     """Convert an OFF header to its canonical Python spelling."""

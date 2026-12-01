@@ -68,7 +68,7 @@ def extract_products(path: Path, output: Path) -> tuple[Counter, list[str], int]
     with pq.ParquetWriter(output, schema, compression="zstd") as writer:
         for number, batch in enumerate(source.iter_batches(batch_size=30_000, columns=projected), 1):
             batch = batch.filter(pc.is_in(batch["nova_group"], value_set=valid))
-            if not len(batch):
+            if len(batch) == 0:
                 continue
             languages = batch["lang"].to_pylist() if "lang" in projected else [None] * len(batch)
             arrays = _nutrients(batch["nutriments"])

@@ -111,7 +111,7 @@ def main(mode: str) -> None:
     majority = table.loc[table["model"] == "majority", "macro_f1"]
     if len(majority):
         lines.append(f"- Majority baseline macro-F1 {majority.iloc[0]:.4f}.")
-    if len(table) > 1:
+    if len(table) >= 2:
         second = table.iloc[1].model
         mean, wins = _paired(y, predictions[best.model], predictions[second])
         lines.append(f"- Paired bootstrap against {second}: mean macro-F1 difference {mean:+.4f}, leading model wins {wins:.1%} of resamples.")
